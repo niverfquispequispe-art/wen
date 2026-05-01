@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>App Educativa Pro</title>
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI', sans-serif;
+  background:#f5f7fa; /* fondo suave */
+  color:#333;
+  text-align:center;
+}
+
+/* MENU */
+.menu{
+  display:flex;
+  justify-content:center;
+  gap:40px;
+  margin-top:80px;
+}
+
+/* TARJETAS */
+.card{
+  width:220px;
+  height:280px;
+  border-radius:15px;
+  overflow:hidden;
+  cursor:pointer;
+  position:relative;
+  box-shadow:0 10px 25px rgba(0,0,0,0.3);
+  transition:0.4s;
+}
+
+.card img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  position:absolute;
+  top:0;
+  left:0;
+  z-index:1;
+}
+
+.card h2{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  color:white;
+  background:rgba(0,0,0,0.6);
+  margin:0;
+  padding:10px;
+  z-index:2;
+}
+
+/* BRILLO */
+.card::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:-100%;
+  width:100%;
+  height:100%;
+  background: linear-gradient(120deg,transparent,rgba(255,255,255,0.6),transparent);
+  z-index:3;
+  transition:0.6s;
+}
+
+.card:hover::before{
+  left:100%;
+}
+
+/* HOVER */
+.card:hover{
+  transform:scale(1.08) rotateY(10deg);
+}
+
+/* LIBRO */
+.container{
+  display:none;
+  width:700px;
+  height:450px;
+  margin:40px auto;
+  perspective:1500px;
+  position:relative;
+}
+
+.page{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:white;
+  border-radius:15px;
+  padding:20px;
+  box-shadow:0 15px 30px rgba(0,0,0,0.4);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  transform: rotateY(90deg);
+  opacity:0;
+  transition:1s;
+}
+
+.page.active{
+  transform: rotateY(0deg);
+  opacity:1;
+}
+
+/* BOTONES */
+button{
+  margin-top:10px;
+  padding:10px 15px;
+  border:none;
+  background:#ff9800;
+  color:white;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+/* CONTROLES CENTRADOS */
+.controls{
+  display:none;
+  position:fixed;
+  bottom:20px;
+  width:100%;
+  justify-content:center;
+  gap:20px;
+}
+
+.controls button{
+  font-size:18px;
+  padding:12px 25px;
+  border-radius:10px;
+}
+
+/* VOLVER */
+.back-btn{
+  position:fixed;
+  top:20px;
+  left:20px;
+  display:none;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>📚 Selecciona un curso</h1>
+
+<!-- MENU -->
+<div class="menu" id="menu">
+
+  <div class="card" onclick="start('mate')" onmouseenter="playAudio('mate')">
+    <img src="img/image.png">
+    <h2>📘 Matemática</h2>
+  </div>
+
+  <div class="card" onclick="start('comu')" onmouseenter="playAudio('comu')">
+    <img src="img/image copy.png">
+    <h2>📗 Comunicación</h2>
+  </div>
+
+</div>
+
+<!-- AUDIOS -->
+<audio id="audioMate" src="audio/geometr_a_rosa.mp3"></audio>
+<audio id="audioComu" src="audio/puentes_invisibles.mp3"></audio>
+
+<!-- BOTON VOLVER -->
+<button class="back-btn" id="backBtn" onclick="volver()">⬅ Volver</button>
+
+<!-- CONTENEDOR -->
+<div class="container" id="container"></div>
+
+<!-- CONTROLES -->
+<div class="controls" id="controls">
+  <button onclick="prev()">⬅ Anterior</button>
+  <button onclick="next()">Siguiente ➡</button>
+</div>
+
+<script>
+let current = 0;
+let pages = [];
+
+/* DATOS */
+const data = {
+  mate: [
+    {q:"¿Cuánto es 6 + 4?", r:"10"},
+    {q:"¿Cuánto es 15 - 7?", r:"8"},
+    {q:"¿Cuánto es 3 x 5?", r:"15"},
+    {q:"¿Cuánto es 20 ÷ 4?", r:"5"},
+    {q:"¿Cuánto es 9 + 8?", r:"17"}
+  ],
+  comu: [
+    {q:"¿Quién corre? (El niño corre)", r:"El niño"},
+    {q:"¿Dónde duerme el gato? (En la cama)", r:"En la cama"},
+    {q:"Ordena: juega / niña / la", r:"La niña juega"},
+    {q:"¿Qué come el perro? (Carne)", r:"Carne"},
+    {q:"¿Quién escribe? (La maestra)", r:"La maestra"}
+  ]
+};
+
+/* AUDIO */
+function playAudio(tipo){
+  let mate = document.getElementById("audioMate");
+  let comu = document.getElementById("audioComu");
+
+  mate.pause(); comu.pause();
+  mate.currentTime = 0; comu.currentTime = 0;
+
+  if(tipo==="mate") mate.play();
+  if(tipo==="comu") comu.play();
+}
+
+/* INICIAR CURSO */
+function start(tipo){
+  document.getElementById("menu").style.display="none";
+  document.getElementById("container").style.display="block";
+  document.getElementById("controls").style.display="flex";
+  document.getElementById("backBtn").style.display="block";
+
+  let cont = document.getElementById("container");
+  cont.innerHTML = "";
+  current = 0;
+
+  data[tipo].forEach((item,i)=>{
+    let div = document.createElement("div");
+    div.className="page";
+    if(i===0) div.classList.add("active");
+
+    div.innerHTML = `
+      <h2>${tipo==="mate"?"📘 Matemática":"📗 Comunicación"}</h2>
+      <p>${item.q}</p>
+      <button onclick="alert('Respuesta: ${item.r}')">Ver respuesta</button>
+    `;
+    cont.appendChild(div);
+  });
+
+  pages = document.querySelectorAll(".page");
+}
+
+function show(){
+  pages.forEach((p,i)=>{
+    p.classList.remove("active");
+    if(i===current) p.classList.add("active");
+  });
+}
+
+function next(){
+  if(current < pages.length-1){
+    current++;
+    show();
+  }
+}
+
+function prev(){
+  if(current > 0){
+    current--;
+    show();
+  }
+}
+
+function volver(){
+  document.getElementById("menu").style.display="flex";
+  document.getElementById("container").style.display="none";
+  document.getElementById("controls").style.display="none";
+  document.getElementById("backBtn").style.display="none";
+}
+</script>
+
+</body>
+</html>
